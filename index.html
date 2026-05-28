@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Үнэлгээний Платформ — Бүрэн UI</title>
+  <style>
+    /* Reset */
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#f5f6f8;--card:#fff;--muted:#666;--accent:#d32323;--glass:rgba(255,255,255,0.6);
+      --shadow:0 6px 20px rgba(13,20,30,0.08);
+      --radius:12px;
+      --transition:200ms ease;
+    }
+    [data-theme="dark"]{
+      --bg:#0f1720;--card:#0b1220;--muted:#aab3c0;--accent:#ff6767;--glass:rgba(255,255,255,0.03);
+      --shadow:0 8px 30px rgba(0,0,0,0.6);
+    }
+
+    body{font-family:Inter, 'Segoe UI', Roboto, Arial, sans-serif;background:var(--bg);color:var(--muted);-webkit-font-smoothing:antialiased;min-height:100vh}
+    a{color:inherit}
+
+    /* Header */
+    .header{position:sticky;top:0;background:var(--card);box-shadow:var(--shadow);z-index:60}
+    .container{max-width:1200px;margin:0 auto;padding:18px}
+    .top{display:flex;gap:16px;align-items:center}
+    .logo{font-weight:800;color:var(--accent);font-size:20px}
+
+    .search-wrapper{flex:1;display:flex;gap:8px;align-items:center}
+    .search{display:flex;flex:1;background:var(--glass);border-radius:10px;padding:6px;border:1px solid rgba(0,0,0,0.04)}
+    .search input{flex:1;border:0;padding:10px 12px;background:transparent;outline:none;color:inherit}
+    .search button{background:var(--accent);border:0;color:#fff;padding:10px 14px;border-radius:8px;cursor:pointer}
+
+    .actions{display:flex;gap:10px;align-items:center}
+    .btn{padding:8px 12px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);background:transparent;cursor:pointer}
+    .cta{background:var(--accent);color:#fff;border:0}
+
+    nav.menu{display:flex;gap:18px;padding:10px 0;color:var(--muted);border-top:1px solid rgba(0,0,0,0.04)}
+    nav.menu a{padding:8px 10px;border-radius:8px;text-decoration:none}
+    nav.menu a.active{color:var(--accent);border-bottom:3px solid var(--accent)}
+
+    /* Hero */
+    .hero{display:flex;align-items:center;justify-content:center;padding:50px 16px;background:linear-gradient(180deg,rgba(102,126,234,0.12),rgba(118,75,162,0.08));border-bottom:1px solid rgba(0,0,0,0.02)}
+    .hero .card{max-width:1100px;background:var(--card);padding:28px;border-radius:14px;box-shadow:var(--shadow);display:flex;gap:20px;align-items:center}
+    .hero .title{flex:1}
+    .hero h1{font-size:28px;color:#0b1220;margin-bottom:8px}
+    .hero p{color:var(--muted);font-size:14px}
+
+    /* Categories */
+    .categories{max-width:1200px;margin:26px auto;padding:0 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+    .cat{background:var(--card);padding:18px;border-radius:12px;text-align:center;box-shadow:var(--shadow);cursor:pointer;transition:transform var(--transition),box-shadow var(--transition)}
+    .cat:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(10,20,40,0.12)}
+    .cat .emoji{font-size:26px}
+    .cat .name{margin-top:10px;font-weight:600;color:#222}
+
+    /* Activity grid */
+    .activities{max-width:1200px;margin:18px auto;padding:0 18px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+    .card{background:var(--card);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);border:1px solid rgba(0,0,0,0.03)}
+    .card .head{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid rgba(0,0,0,0.04)}
+    .avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;font-weight:700}
+    .meta{flex:1}
+    .meta .name{font-weight:700;color:#1f2937}
+    .meta .time{font-size:12px;color:var(--muted)}
+
+    .card .cover{height:180px;background:linear-gradient(135deg,#f0f3f8,#dfe7f6);display:block}
+    .card .body{padding:14px}
+    .business{font-weight:700;color:#111;margin-bottom:6px}
+    .stars{color:#ffb74d;margin-bottom:6px}
+    .catline{font-size:13px;color:var(--muted);margin-bottom:8px}
+    .review{color:var(--muted);line-height:1.6;margin-bottom:12px;max-height:78px;overflow:hidden;position:relative}
+    .review.expanded{max-height:none}
+
+    .card .actions{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid rgba(0,0,0,0.04)}
+    .reaction{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;cursor:pointer;border:1px solid rgba(0,0,0,0.04);transition:all var(--transition);color:var(--muted)}
+    .reaction.active{color:var(--accent);background:linear-gradient(90deg,rgba(211,35,35,0.06),rgba(211,35,35,0.02));transform:translateY(-2px);}
+    .reaction .count{font-weight:700;color:inherit}
+
+    /* Small utilities */
+    .muted{color:var(--muted)}
+
+    /* Footer */
+    footer{padding:28px;text-align:center;color:var(--muted)}
+
+    /* Login modal */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,0.45);z-index:120}
+    .modal.open{display:flex}
+    .modal .panel{background:var(--card);padding:20px;border-radius:12px;width:380px;box-shadow:var(--shadow)}
+    .field{margin-bottom:10px}
+    input[type=text],input[type=password]{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.06);background:transparent;color:inherit}
+    .row{display:flex;gap:10px}
+
+    /* responsive tweaks */
+    @media (max-width:720px){
+      .hero{padding:18px}
+      .hero h1{font-size:20px}
+      .search-wrapper{order:3;width:100%}
+      .top{flex-wrap:wrap}
+    }
+
+    /* subtle animation */
+    .fade-in{animation:fadeIn .45s ease both}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  </style>
+</head>
+<body data-theme="light">
+  <header class="header">
+    <div class="container top">
+      <div class="logo">🌟 Үнэлгээ</div>
+
+      <div class="search-wrapper">
+        <div class="search">
+          <input id="q" placeholder="Ресторан, кафе, үйлчилгээ хайх..." />
+          <input id="loc" placeholder="Улаанбаатар, МН" style="width:180px;border-left:1px solid rgba(0,0,0,0.04);padding-left:10px"/>
+          <button id="doSearch">🔍</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="themeToggle" class="btn" title="Light/Dark">🌗</button>
+        <div id="userArea">
+          <button id="loginBtn" class="btn">Нэвтрэх</button>
+          <button id="signupBtn" class="btn cta">Бүртгүүлэх</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="container menu" aria-label="main nav">
+      <a class="active">Ресторан</a>
+      <a>Гэр цэвэрлэгээ</a>
+      <a>Авто үйлчилгээ</a>
+      <a>Гоо сайхан & Спа</a>
+      <a>Аялал</a>
+      <a>Бусад</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="card fade-in">
+        <div class="title">
+          <h1>Чанартай үйлчилгээ олох — найдвартай эх үүсвэр</h1>
+          <p>Одоо шууд хайж, үнэлгээ уншиж, өөрөө орхиж сурна уу.</p>
+        </div>
+        <div style="min-width:340px">
+          <div style="display:flex;gap:8px">
+            <input id="heroQ" placeholder="Та юу хайж байна?" style="padding:12px;border-radius:8px;border:1px solid rgba(0,0,0,0.05);flex:1" />
+            <button id="heroSearch" class="cta" style="padding:12px 16px;border-radius:8px">🔍 Хайх</button>
+          </div>
+          <div style="font-size:12px;margin-top:8px;color:var(--muted)">Хосолсон шүүлт: ангилал, байршил, үнэлгээ</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="categories" aria-label="categories">
+      <div class="cat" data-cat="restaurant"><div class="emoji">🍽️</div><div class="name">Ресторан</div></div>
+      <div class="cat" data-cat="shopping"><div class="emoji">🛍️</div><div class="name">Худалдаа</div></div>
+      <div class="cat" data-cat="hotel"><div class="emoji">🏨</div><div class="name">Зочид буудал</div></div>
+      <div class="cat" data-cat="sports"><div class="emoji">🎯</div><div class="name">Идэвхтэй амьдрал</div></div>
+      <div class="cat" data-cat="beauty"><div class="emoji">💇‍♀️</div><div class="name">Гоо сайхан & Спа</div></div>
+      <div class="cat" data-cat="auto"><div class="emoji">🚗</div><div class="name">Авто & Засвар</div></div>
+      <div class="cat" data-cat="home"><div class="emoji">🏠</div><div class="name">Гэрийн үйлчилгээ</div></div>
+      <div class="cat" data-cat="more"><div class="emoji">⋯</div><div class="name">Бусад</div></div>
+    </section>
+
+    <section class="activities">
+      <h2 style="margin:10px 18px 12px;color:#111">Сүүлийн үеийн үнэлгээ</h2>
+      <div class="grid" id="activityGrid">
+
+        <!-- Example card: each card has data-id & initial counts -->
+        <article class="card" data-id="r-1">
+          <div class="head">
+            <div class="avatar">СО</div>
+            <div class="meta">
+              <div class="name">Самир С. үнэлгээ бичлээ</div>
+              <div class="time muted">1 минутын өмнө</div>
+            </div>
+            <div style="text-align:right;color:var(--muted)">Moore Asian Fusion</div>
+          </div>
+          <div class="cover"></div>
+          <div class="body">
+            <div class="business">Moore Asian Fusion <span class="muted" style="font-size:13px">· Ресторан</span></div>
+            <div class="stars">★★★★☆</div>
+            <div class="catline">Хоол 8 · Үйлчилгээ 7 · Орчин 7</div>
+            <div class="review" data-full="Хоол амттай, үйлчилгээ дунд зэрэг. Дахин очих сонирхолтой.">Хоол энгийн байдаг л амттай байлаа. Сайхан үйлчилгээ...</div>
+          </div>
+          <div class="actions">
+            <div class="reaction" data-reaction="useful"><span>💡</span><span class="count">12</span></div>
+            <div class="reaction" data-reaction="like"><span>👏</span><span class="count">34</span></div>
+            <div class="reaction" data-reaction="love"><span>❤️</span><span class="count">9</span></div>
+            <div class="reaction" data-reaction="funny"><span>😂</span><span class="count">2</span></div>
+          </div>
+        </article>
+
+        <!-- Another card -->
+        <article class="card" data-id="r-2">
+          <div class="head">
+            <div class="avatar">БЛ</div>
+            <div class="meta">
+              <div class="name">Бэки Л.</div>
+              <div class="time muted">8 минутын өмнө</div>
+            </div>
+            <div style="text-align:right;color:var(--muted)">Pho Star</div>
+          </div>
+          <div class="cover"></div>
+          <div class="body">
+            <div class="business">Pho Star <span class="muted" style="font-size:13px">· Вьетнам хоол</span></div>
+            <div class="stars">★★★★★</div>
+            <div class="catline">Вьетнам, Гоймон, Шөл</div>
+            <div class="review" data-full="Фотэй бол маш амттай бөгөөд үйлчлэгчид их найрсаг байсан. Дахиад очмоор санагдсан.">4 зураг нэмлээ...</div>
+          </div>
+          <div class="actions">
+            <div class="reaction" data-reaction="like"><span>👍</span><span class="count">54</span></div>
+            <div class="reaction" data-reaction="love"><span>❤️</span><span class="count">18</span></div>
+            <div class="reaction" data-reaction="funny"><span>😂</span><span class="count">1</span></div>
+          </div>
+        </article>
+
+        <!-- more cards can be added similarly -->
+
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2025 Үнэлгээний Платформ — All rights reserved
+  </footer>
+
+  <!-- Login Modal -->
+  <div id="modal" class="modal" aria-hidden="true">
+    <div class="panel">
+      <h3 style="margin-bottom:10px;color:#111">Нэвтрэх</h3>
+      <div class="field">
+        <label class="muted">Нэвтрэх нэр</label>
+        <input id="username" type="text" placeholder="Ж: bymbaa" />
+      </div>
+      <div class="field">
+        <label class="muted">Нууц үг</label>
+        <input id="password" type="password" placeholder="••••••" />
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button id="doLogin" class="cta" style="flex:1">Нэвтрэх</button>
+        <button id="closeModal" class="btn" style="flex:1">Цуцлах</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ----------------------- Utilities ----------------------- */
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    // Persistent user (simple mock)
+    const currentUser = {
+      get: () => JSON.parse(localStorage.getItem('user')||'null'),
+      set: u => localStorage.setItem('user', JSON.stringify(u)),
+      clear: () => localStorage.removeItem('user')
+    };
+
+    // Save reactions per user & card: {"r-1":"like","r-2":"useful"}
+    const reactionsKey = uid => `reactions:${uid||'guest'}`;
+
+    /* ----------------------- Theme toggle ----------------------- */
+    const body = document.body;
+    const themeToggle = $('#themeToggle');
+    function applyTheme(t){
+      body.setAttribute('data-theme', t);
+      localStorage.setItem('theme', t);
+    }
+    themeToggle.addEventListener('click', ()=>{
+      const next = body.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      applyTheme(next);
+    });
+    // init
+    applyTheme(localStorage.getItem('theme') || 'light');
+
+    /* ----------------------- Login modal ----------------------- */
+    const modal = $('#modal');
+    const loginBtn = $('#loginBtn');
+    const signupBtn = $('#signupBtn');
+    const closeModal = $('#closeModal');
+    const doLogin = $('#doLogin');
+
+    function openModal(){ modal.classList.add('open'); modal.setAttribute('aria-hidden','false'); }
+    function close(){ modal.classList.remove('open'); modal.setAttribute('aria-hidden','true'); }
+
+    loginBtn.addEventListener('click', openModal);
+    signupBtn.addEventListener('click', ()=>{ alert('Бүртгүүлэх форм — дараагийн алхамд нэмнэ.'); openModal(); });
+    closeModal.addEventListener('click', close);
+
+    doLogin.addEventListener('click', ()=>{
+      const u = $('#username').value.trim();
+      const p = $('#password').value.trim();
+      if(!u) return alert('Нэвтрэх нэр оруулна уу');
+      // NOTE: this is a mock. Replace with real auth API call.
+      currentUser.set({name:u, id:u});
+      renderUserArea();
+      close();
+    });
+
+    function renderUserArea(){
+      const u = currentUser.get();
+      const userArea = $('#userArea');
+      if(u){
+        userArea.innerHTML = `
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="avatar">${(u.name||'U').slice(0,2).toUpperCase()}</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button id="logoutBtn" class="btn">Гарах</button>
+            </div>
+          </div>
+        `;
+        $('#logoutBtn').addEventListener('click', ()=>{ currentUser.clear(); renderUserArea(); });
+      }else{
+        userArea.innerHTML = `
+          <button id="loginBtn" class="btn">Нэвтрэх</button>
+          <button id="signupBtn" class="btn cta">Бүртгүүлэх</button>
+        `;
+        $('#loginBtn').addEventListener('click', openModal);
+        $('#signupBtn').addEventListener('click', ()=>{ alert('Бүртгүүлэх форм — дараагийн алхамд нэмнэ.'); openModal(); });
+      }
+    }
+
+    renderUserArea();
+
+    /* ----------------------- Reactions logic ----------------------- */
+    function getReactionStore(){
+      const u = currentUser.get();
+      const key = reactionsKey(u?u.id:'guest');
+      return JSON.parse(localStorage.getItem(key) || '{}');
+    }
+    function setReactionStore(store){
+      const u = currentUser.get();
+      const key = reactionsKey(u?u.id:'guest');
+      localStorage.setItem(key, JSON.stringify(store));
+    }
+
+    // Apply initial UI state from localStorage
+    function initReactions(){
+      const store = getReactionStore();
+      $$('.card').forEach(card => {
+        const id = card.dataset.id;
+        const selected = store[id];
+        if(selected){
+          const btn = card.querySelector(`.reaction[data-reaction=\"${selected}\"]`);
+          if(btn) btn.classList.add('active');
+        }
+      });
+    }
+
+    // Reaction click handler
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.reaction');
+      if(!btn) return;
+      const card = btn.closest('.card');
+      const cardId = card.dataset.id;
+      const react = btn.dataset.reaction;
+
+      // get store & current selection
+      const store = getReactionStore();
+      const prev = store[cardId];
+
+      // UI counts (optimistic local update)
+      const prevBtn = prev ? card.querySelector(`.reaction[data-reaction=\"${prev}\"]`) : null;
+      const countEl = btn.querySelector('.count');
+
+      // Toggle logic: if same -> remove, else set new
+      if(prev === react){
+        // remove selection
+        btn.classList.remove('active');
+        store[cardId] = null;
+        // decrement count (guarded)
+        const n = parseInt(countEl.innerText||'0',10); if(n>0) countEl.innerText = n-1;
+      } else {
+        // if previous existed, decrement its counter and clear active
+        if(prevBtn){
+          prevBtn.classList.remove('active');
+          const nprev = parseInt(prevBtn.querySelector('.count').innerText||'0',10); if(nprev>0) prevBtn.querySelector('.count').innerText = nprev-1;
+        }
+        // mark this active & increment
+        btn.classList.add('active');
+        const n = parseInt(countEl.innerText||'0',10); countEl.innerText = n+1;
+        store[cardId] = react;
+      }
+
+      // persist
+      setReactionStore(store);
+
+      // OPTIONAL: send to server
+      // sendReactionToServer(cardId, react === prev ? null : react).catch(()=>{/* rollback if needed */});
+    });
+
+    initReactions();
+
+    /* ----------------------- Read more toggle (expand reviews) ----------------------- */
+    // Clicking on review text toggles expand
+    document.addEventListener('click', (e)=>{
+      const review = e.target.closest('.review');
+      if(!review) return;
+      review.classList.toggle('expanded');
+    });
+
+    /* ----------------------- Category click (filter UI example) ----------------------- */
+    $$('.cat').forEach(c=>c.addEventListener('click', ()=>{
+      const cat = c.dataset.cat; alert('Ангилал: '+cat+' (фильтр хийж болно)');
+    }));
+
+    /* ----------------------- Search mock ----------------------- */
+    $('#doSearch').addEventListener('click', ()=>alert('Хайлт: '+$('#q').value+' -> mock search')); 
+    $('#heroSearch').addEventListener('click', ()=>alert('Hero хайлт: '+$('#heroQ').value+' , '+$('#loc').value));
+
+    /* ----------------------- API stubs (replace with real endpoints) ----------------------- */
+    async function sendReactionToServer(reviewId, reaction){
+      // Example endpoint: POST /api/reviews/:id/reaction { reaction: 'like' }
+      // return await fetch(`/api/reviews/${reviewId}/reaction`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reaction})});
+      return new Promise((res)=>setTimeout(()=>res({ok:true}),400));
+    }
+
+  </script>
+  
+</body>
+</html> deerh code iig iluu saijruulj ugnu uu 
